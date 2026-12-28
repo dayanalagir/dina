@@ -65,7 +65,7 @@ function lookup(tok){
 /* Начальная форма: worked → work, tried → try, stopped → stop, broken → break */
 const IRR = {}; (window.TRAIN?.irr||[]).forEach(v=>{ IRR[v[1]]||=v[0]; IRR[v[2]]||=v[0]; });
 function lemmas(t){ const o=[]; if (IRR[t]) o.push(IRR[t]); const put=(b,e)=>o.push(b,b+"e",b.replace(/i$/,"y"),/(.)\1$/.test(b)?b.slice(0,-1):b); for (const e of ["ed","ing","er","est","ly","d","r"]) if (t.length>e.length+2&&t.endsWith(e)) put(t.slice(0,-e.length)); if (t.endsWith("ies")) o.push(t.slice(0,-3)+"y"); return o; }
-const tapWords = s => s.replace(/[A-Za-zé][A-Za-zé'’]*/g, w => `<span class="w" data-w="${esc(w)}">${w}</span>`);
+const tapWords = s => s.replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/[A-Za-zé][A-Za-zé'’]*/g, w => `<span class="w" data-w="${esc(w)}">${w}</span>`);
 function srsAdd(k, l){ k = k.toLowerCase(); if (!S.srs[k]) S.srs[k] = { b:0, due:addDays(1), ok:0, bad:0, l }; }
 function srsRate(k, r){ const c = S.srs[k]; if (!c) return; if (r===0) { c.b=0; c.bad++; } else if (r===2) { c.b=Math.min(c.b+1,GAPS.length-1); c.ok++; } else c.ok++; c.due = addDays(r===0?1:GAPS[c.b]); c.last = dayKey(); }
 const dueWords = () => Object.keys(S.srs).filter(k => S.srs[k].due <= dayKey() && vocOf(k)).sort((a,b)=>S.srs[a].b-S.srs[b].b || S.srs[b].bad-S.srs[a].bad);
@@ -106,7 +106,7 @@ function shell(){
 let backFn = null, depth = 0;
 function page(html, acts={}){ backFn = null; depth++; onClick = acts; V.innerHTML = html; scrollTo(0,0); }
 const PAGES = {};
-function go(name, ...a){ Clinic.cur=null; clearInterval(Lab.t); clearTimeout(Lab.t2); document.body.dataset.p=name; stopAll(); closeSheet(); Rec.kill(); $("#foot").innerHTML=""; $("#foot").className=""; if (["home","review","dict","cab"].includes(name)) tab = name; else if (["gym","mar","fic","lab","train","diag","take","mic1","guests","kino","ideas","voc","club","screen","gossip","box"].includes(name)) tab = "home"; leaveLesson(); shell(); PAGES[name](...a); }
+function go(name, ...a){ Clinic.cur=null; clearInterval(Lab.t); clearTimeout(Lab.t2); document.body.dataset.p=name; stopAll(); closeSheet(); Rec.kill(); $("#foot").innerHTML=""; $("#foot").className=""; if (["home","review","dict","cab"].includes(name)) tab = name; else if (["gym","mar","fic","lab","train","diag","take","mic1","guests","kino","ideas","voc","club","screen","gossip","box","min","climb","tables"].includes(name)) tab = "home"; leaveLesson(); shell(); PAGES[name](...a); }
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-say],[data-w],[data-go],[data-tab],[data-act]"); if (!b) return;
   if (b.dataset.say!==undefined) { sayAll.t=null; return void say(b.dataset.say, {m:!!b.dataset.m}); }
@@ -437,7 +437,7 @@ PAGES.results = () => { const t=Object.entries(S.tests), ms=S.mist.slice(-30).re
 
 /* ---------- Связь, синхронизация ---------- */
 function report(){ const hard=Object.entries(S.srs).filter(([,c])=>c.bad).sort((a,b)=>b[1].bad-a[1].bad).slice(0,25).map(([k,c])=>[k,c.bad,c.ok]); const dl=Object.entries(S.days).slice(-60).map(([k,d])=>[k,d.sec,d.b,[...new Set(d.act)].slice(0,8)]);
-  return { v:1, sv:2, mins:S.mins, at:new Date().toISOString(), days:dl, lessons:S.lessons, tests:S.tests, calls:S.calls, words:Object.keys(S.srs).length, strong:Object.values(S.srs).filter(c=>c.b>=3).length, due:dueWords().length, hard, mist:S.mist.slice(-60), lab:Object.keys(S.lab).length, diag:S.diag, route:S.route, asks:S.asks.slice(-30), mar:S.mar, gym:S.gym, cl:S.cl, guest:S.guest, band:S.band, voc:S.voc, season:S.season, labk:Object.keys(S.lab), tasks:S.tasks.map(t=>({ id:t.id, done:t.done||"", res:t.res||"" })), writ:S.writ.slice(-14).map(w=>({id:w.id,q:w.q,d:w.d,l:w.l,txt:w.txt.slice(0,1500),chk:w.chk,fb:!!w.fb})), spk:S.spk, phon:S.phon, vid:S.vid, tr:S.tr, lvl:S.lvl, coins:S.coins, earned:S.earned, coupons:S.coupons, custom:S.custom.length, rest:Shop.resting()?S.rest:"", inv:S.inv, pals:Pals.keys.map(k=>[Pals.name(k),Math.round(Pals.level(k))]), goal:S.goal }; }
+  return { v:1, sv:2, mins:S.mins, at:new Date().toISOString(), days:dl, lessons:S.lessons, tests:S.tests, calls:S.calls, words:Object.keys(S.srs).length, strong:Object.values(S.srs).filter(c=>c.b>=3).length, due:dueWords().length, hard, mist:S.mist.slice(-60), lab:Object.keys(S.lab).length, diag:S.diag, route:S.route, asks:S.asks.slice(-30), mar:S.mar, gym:S.gym, cl:S.cl, guest:S.guest, band:S.band, voc:S.voc, season:S.season, min:S.min, labk:Object.keys(S.lab), tasks:S.tasks.map(t=>({ id:t.id, done:t.done||"", res:t.res||"" })), writ:S.writ.slice(-14).map(w=>({id:w.id,q:w.q,d:w.d,l:w.l,txt:w.txt.slice(0,1500),chk:w.chk,fb:!!w.fb})), spk:S.spk, phon:S.phon, vid:S.vid, tr:S.tr, lvl:S.lvl, coins:S.coins, earned:S.earned, coupons:S.coupons, custom:S.custom.length, rest:Shop.resting()?S.rest:"", inv:S.inv, pals:Pals.keys.map(k=>[Pals.name(k),Math.round(Pals.level(k))]), goal:S.goal }; }
 const Sync = { t:0, busy:false, err:"", soon(){ if (PREVIEW||VIEW||!Cloud.conf()) return; clearTimeout(this.t); this.t=setTimeout(()=>this.push(),2500); },
   /* Подтянуть занятия с другого еёого устройства */
   async merge(){ const o=await Cloud.getJSON("progress.json"); if (o?.state) { const n=mergeState(S,up(o.state)); Object.assign(S,n); localStorage.setItem(KEY,JSON.stringify(S)); look(); } return !!o?.state; },
